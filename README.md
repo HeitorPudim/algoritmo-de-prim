@@ -9,7 +9,7 @@ A rede é representada por um grafo não direcionado e ponderado:
 
 - **Vértices (V):** pontos de referência da malha viária, como cruzamentos, junções e extremidades de ruas (seriam os postes).
 - **Arestas (E):** trechos de vias que conectam esses pontos, com pesos correspondentes às distâncias calculadas em metros (seriam as ruas).
-- **Grafo ponderado:** cada poste é um vértice e cada trecho de rua é uma aresta com peso igual à distância real em metros.
+- **Grafo ponderado:** cada poste (hipotético) é um vértice e cada trecho de rua é uma aresta com peso igual à distância real em metros.
 - **Árvore Geradora Mínima (MST):** conjunto de arestas que conecta todos os vértices do grafo sem ciclos, minimizando a soma dos pesos.
 - **Interface web interativa:** painéis de animação passo a passo do algoritmo e tabela de conexões com exportação em CSV.
 
@@ -22,8 +22,8 @@ A rede é representada por um grafo não direcionado e ponderado:
 - Controles de velocidade, zoom, drag para arrastar o mapa e busca na tabela de conexões.
 
 ### Modelo Matemático
-- **`|V| = 299`** postes no bairro.
-- **`|E| = 406`** trechos de rua.
+- **`|V| = 299`** pontos de referência da malha viária (postes).
+- **`|E| = 406`** trechos de via que conectam esses pontos (ruas).
 - **`|T| = |V| − 1 = 298`** conexões escolhidas pela MST sem ciclos.
 - **`w(T) = 22 073,13 m`** (22,07 km) de fibra total — minimizando o custo de cabeamento.
 - **Economia de 48,5%** em relação à extensão total de 42,83 km do bairro.
