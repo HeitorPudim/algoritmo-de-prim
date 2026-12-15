@@ -4,10 +4,13 @@ Um projeto que aplica o **Algoritmo de Prim** para resolver um problema real de 
 
 ## 📋 Sobre o Projeto
 
-O **Algoritmo de Prim** é um algoritmo guloso (greedy) que encontra a **Árvore Geradora Mínima (MST)** de um grafo ponderado. Neste projeto, aplicamos o algoritmo sobre o mapa real de ruas do bairro **Jardim Karaíba, em Uberlândia (MG)**, encontrando a rede mínima de cabo de fibra óptica necessária para interligar todos os postes sem ciclos redundantes.
+O **Algoritmo de Prim** é um algoritmo guloso (greedy) que encontra a **Árvore Geradora Mínima (MST)** de um grafo ponderado. Neste projeto, o algoritmo é aplicado sobre uma representação geográfica da malha viária do bairro Jardim Karaíba, em Uberlândia (MG), simulando a reconexão de uma rede de fibra óptica após uma tempestade.
+A rede é representada por um grafo não direcionado e ponderado:
 
+- **Vértices (V):** pontos de referência da malha viária, como cruzamentos, junções e extremidades de ruas (seriam os postes).
+- **Arestas (E):** trechos de vias que conectam esses pontos, com pesos correspondentes às distâncias calculadas em metros (seriam as ruas).
 - **Grafo ponderado:** cada poste é um vértice e cada trecho de rua é uma aresta com peso igual à distância real em metros.
-- **Árvore Geradora Mínima (MST):** subconjunto de arestas que conecta todos os vértices sem ciclos e com custo total mínimo.
+- **Árvore Geradora Mínima (MST):** conjunto de arestas que conecta todos os vértices do grafo sem ciclos, minimizando a soma dos pesos.
 - **Interface web interativa:** painéis de animação passo a passo do algoritmo e tabela de conexões com exportação em CSV.
 
 ## ✨ Funcionalidades
@@ -27,8 +30,8 @@ O **Algoritmo de Prim** é um algoritmo guloso (greedy) que encontra a **Árvore
 
 ### Motor do Algoritmo
 - Implementação com **fila de prioridade (heap binária)** — complexidade `O((n + m) log n)`.
-- Execução em menos de **1 ms** para todo o bairro (299 vértices, 406 arestas).
-- Resultado verificado de forma independente pelo algoritmo de Kruskal: mesma MST e mesmo custo.
+- Complexidade de tempo em notação Big O: O((V + E) log V).
+- Tempo de execução do Prim: aproximadamente 0,6 ms para o grafo atual (299 vértices, 406 arestas), considerando a execução do algoritmo após a preparação da estrutura de adjacência.
 
 ## 🛠️ Tecnologias
 
@@ -51,8 +54,8 @@ O **Algoritmo de Prim** é um algoritmo guloso (greedy) que encontra a **Árvore
 
 ```bash
 # 1. Clone ou baixe o repositório
-git clone https://github.com/HeitorPudim/prim.git
-cd prim
+git clone https://github.com/HeitorPudim/algoritmo-de-prim.git
+cd algoritmo-de-prim
 
 # 2. Instale as dependências (nenhuma adicional)
 python -m pip install -r requirements.txt
@@ -101,14 +104,14 @@ while fila and len(conectados) < total_postes:
 ### Métricas do Jardim Karaíba
 
 | Métrica | Valor |
-|---|---|
-| Postes `|V|` | 299 |
-| Ruas `|E|` | 406 |
-| Conexões MST `|T| = \|V\| − 1` | 298 |
-| Fibra total `w(T)` | 22 073,13 m (22,07 km) |
-| Extensão total do bairro | 42 829,00 m (42,83 km) |
-| Economia | 20 755,87 m (48,5%) |
-| Tempo de execução | ~0,6 ms |
+|---|---:|
+| Pontos de referência (postes) (|V|) | 299 |
+| Trechos de via (ruas) (|E|) | 406 |
+| Conexões da MST (|T|) | 298 |
+| Extensão da MST (fibra total) | 22.073,13 m (22,07 km) |
+| Soma dos trechos do grafo (bairro) | 42.829,00 m (42,83 km) |
+| Redução de extensão calculada (economia) | 20.755,87 m (48,5%) |
+| Tempo de execução do Prim | Aproximadamente 0,6 ms |
 
 ## 📄 Licenças
 
