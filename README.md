@@ -117,7 +117,3 @@ Este projeto é de autoria pessoal e está sob licença [MIT](LICENSE).
 
 ### Dados Geográficos
 Os dados de ruas e coordenadas do bairro Jardim Karaíba são oriundos do [OpenStreetMap](https://www.openstreetmap.org/) e estão licenciados sob **Open Database License (ODbL)**.
-
----
-
-**Estudante de Ciência da Computação** 🎓
