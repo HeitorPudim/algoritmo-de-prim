@@ -1,0 +1,39 @@
+# === Python ===
+# Arquivos compilados
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Ambientes virtuais
+venv/
+.venv/
+env/
+ENV/
+
+# Arquivos de configuracao local
+*.cfg
+*.ini
+*.toml
+*.local
+
+# Cache do pip
+pip-wheel-metadata/
+
+# === Editor/IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === Sistema ===
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# === Dados gerados em tempo de execucao (opcional) ===
+# O dataset jardim_karaiba.json oficial permanece versionado no repositorio.
+# Descomente a linha abaixo se baixar mapas de outros bairros em testes locais:
+# mapa_teste*.json

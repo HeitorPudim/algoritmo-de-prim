@@ -1,0 +1,9 @@
+# Dependencias do projeto Prim — Fibra Optica no Jardim Karaiba
+#
+# Este projeto utiliza exclusivamente a biblioteca padrao do Python (Standard Library):
+#   - heapq (fila de prioridade / heap binaria para o algoritmo de Prim)
+#   - http.server (servidor HTTP embutido)
+#   - json, math, time, collections, pathlib, urllib
+#
+# Nenhuma biblioteca de terceiros precisa ser instalada para executar o projeto.
+# Requisito: Python 3.10 ou superior instalado no sistema.

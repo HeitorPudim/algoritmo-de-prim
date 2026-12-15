@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algoritmo de Prim — Fibra Óptica no Jardim Karaíba</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      background: #f8fafc;
+      color: #17202b;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 100vh;
+    }
+    .sidebar {
+      background: #ffffff;
+      border-right: 1px solid #dbe4ee;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .sidebar h2 {
+      margin: 0;
+      font-size: 16px;
+      color: #162941;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+    select, input[type="search"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: #17202b;
+    }
+    .btn-primary {
+      background: #162941;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #213c5e; }
+    .card {
+      background: #f4f7fa;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #162941;
+    }
+    .card ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .card li { margin-bottom: 4px; }
+    .hint {
+      font-size: 12px;
+      color: #64748b;
+      margin: 0;
+    }
+    .main {
+      padding: 18px 22px 28px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 24px;
+      color: #162941;
+    }
+    header p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: #526374;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 0;
+    }
+    .toolbar button {
+      background: #162941;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 8px 13px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .toolbar button.secondary {
+      background: #eaf0f6;
+      color: #162941;
+    }
+    .toolbar button:hover { filter: brightness(0.95); }
+    .toolbar button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .toolbar input[type="range"] {
+      accent-color: #275bbc;
+      cursor: pointer;
+    }
+    .caption { font-size: 12px; color: #53677b; }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 6px 0 12px;
+      font-size: 13px;
+    }
+    .stats strong { color: #172d48; }
+    .canvasWrap {
+      position: relative;
+      background: #f5f7f8;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+    canvas {
+      width: 100%;
+      height: 520px;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(22, 41, 65, 0.92);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      display: none;
+      white-space: nowrap;
+      z-index: 10;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #526374;
+      padding: 10px 2px 4px;
+    }
+    .key {
+      width: 20px;
+      display: inline-block;
+      vertical-align: middle;
+      border-top: 4px solid;
+      margin-right: 4px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    .info {
+      font-size: 13px;
+      color: #334155;
+      background: #eef4fa;
+      border: 1px solid #d5e2f0;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 6px;
+      min-height: 38px;
+    }
+    .progress { flex: 1; min-width: 140px; }
+    .zoom { display: flex; gap: 6px; }
+    .zoom button { min-width: 38px; }
+    details {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #dbe4ee;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #162941;
+    }
+    .table-tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 8px;
+      flex-wrap: wrap;
+    }
+    .table-tools input { max-width: 300px; }
+    .table-wrap {
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #edf2f7;
+      text-align: left;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      color: #162941;
+      font-weight: 600;
+    }
+    tr:hover td { background: #f8fafc; }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid #dbe4ee; }
+      canvas { height: 400px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Configuração do Prim</h2>
+
+      <div class="field">
+        <label for="startSelect">Poste inicial (central de fibra)</label>
+        <select id="startSelect"></select>
+        <p class="hint">Dica: você também pode clicar em qualquer poste diretamente no mapa para iniciar o Prim por ele.</p>
+      </div>
+
+      <button class="btn-primary" id="runBtn">Executar Prim</button>
+
+      <div class="card">
+        <h3>Modelo Matemático (MST)</h3>
+        <ul id="mathSummary">
+          <li>Carregando dados do bairro...</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Como funciona o Prim</h3>
+        <ul>
+          <li><strong>Postes = Vértices (V)</strong> e <strong>Ruas = Arestas (E)</strong> (grafo não direcionado).</li>
+          <li><strong>Peso w(e)</strong> = distância real da rua em metros (w: E → ℝ⁺).</li>
+          <li>A cada passo, escolhe a rua de <strong>menor distância</strong> no corte <strong>(S, V\S)</strong> sem formar ciclos.</li>
+          <li>Resultado: <strong>|T| = |V| − 1</strong> conexões com custo mínimo <strong>w(T)</strong>.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <h1>Algoritmo de Prim — Fibra Óptica no Jardim Karaíba</h1>
+        <p>Uberlândia (MG) • Reconexão de postes após tempestade minimizando a metragem total de cabo de fibra óptica.</p>
+      </header>
+
+      <div class="toolbar">
+        <button id="play">▶ Reproduzir</button>
+        <button class="secondary" id="step">Próximo passo</button>
+        <button class="secondary" id="end">Resultado</button>
+        <button class="secondary" id="reset">Reiniciar</button>
+        <label style="font-size:13px">
+          Velocidade <input id="speed" type="range" min="1" max="120" value="18">
+        </label>
+        <span id="speedText" class="caption">18 conexões/s</span>
+      </div>
+
+      <div class="stats">
+        <div>Conexões |T| <strong id="count">0 / 0</strong></div>
+        <div>Conectados |S| <strong id="connected">1</strong></div>
+        <div>Faltam |V\S| <strong id="remaining">0</strong></div>
+        <div>Fibra w(T) <strong id="cost">0,00 km</strong></div>
+        <div>Economia <strong id="saving">—</strong></div>
+        <div>Processamento <strong id="time">—</strong></div>
+      </div>
+
+      <div class="canvasWrap">
+        <canvas id="map" aria-label="Mapa do bairro Jardim Karaíba com animação do Algoritmo de Prim"></canvas>
+        <div id="tooltip" class="tooltip"></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="key" style="border-color:#b8c6cf"></i> ruas do bairro (E)</span>
+        <span><i class="key" style="border-color:#e6a326"></i> fronteira / corte (S, V\S)</span>
+        <span><i class="key" style="border-color:#12935d"></i> fibra instalada (T / MST)</span>
+        <span><i class="key" style="border-color:#cc3445"></i> conexão atual</span>
+        <span><i class="dot" style="background:#286dd4"></i> poste inicial</span>
+      </div>
+
+      <div class="toolbar">
+        <label style="flex:1;display:flex;align-items:center;gap:9px;font-size:13px">
+          Passo <input id="seek" class="progress" type="range" min="0" max="0" value="0">
+        </label>
+        <div class="zoom">
+          <button class="secondary" id="zoomIn" title="Aproximar">+</button>
+          <button class="secondary" id="zoomOut" title="Afastar">−</button>
+          <button class="secondary" id="fit" title="Enquadrar">Enquadrar</button>
+        </div>
+      </div>
+
+      <div id="info" class="info" aria-live="polite">
+        Carregando malha viária real do bairro Jardim Karaíba...
+      </div>
+
+      <details>
+        <summary>Tabela de conexões entre as ruas e custos (MST)</summary>
+        <div class="table-tools">
+          <input id="tableFilter" type="search" placeholder="Filtrar por nome da rua ou poste...">
+          <button class="secondary" id="csvBtn" type="button" style="min-height:34px;padding:6px 12px;border:0;border-radius:8px;background:#eaf0f6;color:#162941;cursor:pointer;font-size:12.5px">
+            Baixar CSV
+          </button>
+          <span id="tableCount" class="caption"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Rua</th>
+                <th>Poste A</th>
+                <th>Poste B</th>
+                <th>Distância (m)</th>
+                <th>Acumulado (m)</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const cvs = $("map");
+      const ctx = cvs.getContext("2d");
+      const tooltip = $("tooltip");
+
+      let mapa = null;
+      let prim = null;
+      let nodeList = [];
+      let bounds = [0, 0, 1, 1];
+      let view = { cx: 0, cy: 0, scale: 1 };
+      let size = { w: 800, h: 520, dpr: 1 };
+
+      let frame = 0;
+      let playing = false;
+      let lastTs = 0;
+      let carry = 0;
+      let raf = 0;
+      let drag = null;
+      let movedDuringDrag = false;
+
+      const LAT_CORR = 1 / Math.cos(18.94 * Math.PI / 180);
+
+      function fmtNum(v, dec = 2) {
+        return Number(v).toLocaleString("pt-BR", {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec,
+        });
+      }
+
+      function resize() {
+        const r = cvs.getBoundingClientRect();
+        size = {
+          w: Math.max(300, r.width),
+          h: Math.max(300, r.height),
+          dpr: Math.min(2, window.devicePixelRatio || 1),
+        };
+        cvs.width = Math.round(size.w * size.dpr);
+        cvs.height = Math.round(size.h * size.dpr);
+        ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
+        paint();
+      }
+
+      function baseScale() {
+        const dx = Math.max(1e-5, bounds[2] - bounds[0]);
+        const dy = Math.max(1e-5, bounds[3] - bounds[1]);
+        return Math.min(size.w / (dx * 1.14), size.h / (dy * 1.14 * LAT_CORR));
+      }
+
+      function xy(p) {
+        const s = baseScale() * view.scale;
+        return [
+          size.w / 2 + (p[0] - view.cx) * s,
+          size.h / 2 - (p[1] - view.cy) * s * LAT_CORR,
+        ];
+      }
+
+      function inv(x, y) {
+        const s = baseScale() * view.scale;
+        return [
+          view.cx + (x - size.w / 2) / s,
+          view.cy - (y - size.h / 2) / (s * LAT_CORR),
+        ];
+      }
+
+      function drawLines(edgeIndices, color, width, alpha = 1) {
+        if (!edgeIndices.length) return;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        for (const idx of edgeIndices) {
+          const coords = mapa.edges[idx].coords;
+          if (!coords || coords.length < 2) continue;
+          let first = true;
+          for (const pt of coords) {
+            const [x, y] = xy(pt);
+            if (first) {
+              ctx.moveTo(x, y);
+              first = false;
+            } else {
+              ctx.lineTo(x, y);
+            }
+          }
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineJoin = "round";
+        ctx.lineCap = "round";
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      function drawMarker(pid, color, radius = 6, label = "") {
+        const n = mapa.nodes[pid];
+        if (!n) return;
+        const [x, y] = xy([n.x, n.y]);
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+        if (label) {
+          ctx.font = "bold 12px system-ui";
+          ctx.fillStyle = "#162941";
+          ctx.fillText(label, x + 10, y - 8);
+        }
+      }
+
+      function paint() {
+        if (!mapa || !prim) return;
+        ctx.clearRect(0, 0, size.w, size.h);
+        ctx.fillStyle = "#f5f7f8";
+        ctx.fillRect(0, 0, size.w, size.h);
+
+        const todas = mapa.edges.map((_, i) => i);
+        drawLines(todas, "#bcc8d2", 1.3, 0.85);
+
+        const passos = prim.passos;
+        const conectados = new Set([prim.inicio]);
+        const mstIndices = [];
+        const candidatos = new Set(prim.fronteira_inicial);
+
+        for (let i = 0; i < frame; i++) {
+          const p = passos[i];
+          conectados.add(p.v);
+          mstIndices.push(p.aresta_idx);
+          for (const eIdx of p.novas_fronteira) {
+            candidatos.add(eIdx);
+          }
+        }
+
+        const fronteira = [];
+        for (const eIdx of candidatos) {
+          const e = mapa.edges[eIdx];
+          const uIn = conectados.has(e.u);
+          const vIn = conectados.has(e.v);
+          if (uIn !== vIn) fronteira.push(eIdx);
+        }
+
+        drawLines(fronteira, "#e6a326", 2.8, 0.92);
+        drawLines(mstIndices, "#12935d", 3.6, 0.98);
+
+        const rDot = Math.max(1.8, Math.min(3.8, 1.8 * Math.sqrt(view.scale)));
+        ctx.fillStyle = "#94a3b8";
+        ctx.beginPath();
+        for (const pid of nodeList) {
+          if (conectados.has(pid)) continue;
+          const n = mapa.nodes[pid];
+          const [x, y] = xy([n.x, n.y]);
+          ctx.moveTo(x + rDot, y);
+          ctx.arc(x, y, rDot, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath();
+        for (const pid of conectados) {
+          const n = mapa.nodes[pid];
+          const [x, y] = xy([n.x, n.y]);
+          ctx.moveTo(x + rDot, y);
+          ctx.arc(x, y, rDot, 0, Math.PI * 2);
+        }
+        ctx.fill();
+
+        if (frame > 0) {
+          const ultimo = passos[frame - 1];
+          drawLines([ultimo.aresta_idx], "#cc3445", 5.2, 1);
+          drawMarker(ultimo.v, "#cc3445", 5.5);
+        }
+        drawMarker(prim.inicio, "#286dd4", 7.5, "Início");
+
+        const totalPassos = passos.length;
+        const custoAtual = frame > 0 ? passos[frame - 1].custo_acumulado : 0;
+        const qtdConectados = frame > 0 ? passos[frame - 1].conectados : 1;
+        const qtdRestantes = prim.qtd_vertices - qtdConectados;
+
+        $("count").textContent = `${frame} / ${totalPassos}`;
+        $("connected").textContent = qtdConectados;
+        $("remaining").textContent = qtdRestantes;
+        $("cost").textContent = `${fmtNum(custoAtual / 1000, 2)} km`;
+        $("saving").textContent = `${fmtNum(prim.economia_pct, 1)}% (${fmtNum(prim.economia_m / 1000, 2)} km)`;
+        $("time").textContent = `${fmtNum(prim.duracao_s * 1000, 2)} ms`;
+        $("seek").value = frame;
+
+        if (frame === 0) {
+          $("info").textContent =
+            `Início em ${prim.inicio} (${prim.inicio_label}). Clique em Reproduzir ou Próximo passo para expandir a fibra óptica.`;
+        } else {
+          const p = passos[frame - 1];
+          $("info").textContent =
+            `Passo ${p.ordem}/${totalPassos}: conectou ${p.u} → ${p.v} pela ${p.rua} (+${fmtNum(p.peso, 1)} m | acumulado: ${fmtNum(p.custo_acumulado / 1000, 2)} km).`;
+        }
+      }
+
+      function toggle(state) {
+        playing = state;
+        $("play").textContent = playing ? "⏸ Pausar" : "▶ Reproduzir";
+        if (playing) {
+          lastTs = 0;
+          carry = 0;
+          requestFrame();
+        }
+      }
+
+      function requestFrame() {
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+
+      function tick(ts) {
+        raf = 0;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (playing && prim) {
+          carry += dt * Number($("speed").value);
+          const step = Math.min(120, Math.floor(carry));
+          if (step > 0) {
+            carry -= step;
+            frame = Math.min(prim.passos.length, frame + step);
+            paint();
+          }
+          if (frame >= prim.passos.length) toggle(false);
+        }
+        if (playing) requestFrame();
+      }
+
+      function zoom(factor, x = size.w / 2, y = size.h / 2) {
+        const before = inv(x, y);
+        view.scale = Math.min(35, Math.max(0.6, view.scale * factor));
+        const after = inv(x, y);
+        view.cx += before[0] - after[0];
+        view.cy += before[1] - after[1];
+        paint();
+      }
+
+      function fitView() {
+        view = {
+          cx: (bounds[0] + bounds[2]) / 2,
+          cy: (bounds[1] + bounds[3]) / 2,
+          scale: 1,
+        };
+        paint();
+      }
+
+      function findNearestNode(canvasX, canvasY, maxDistPx = 14) {
+        let bestId = null;
+        let bestD2 = maxDistPx * maxDistPx;
+        for (const pid of nodeList) {
+          const n = mapa.nodes[pid];
+          const [x, y] = xy([n.x, n.y]);
+          const dx = x - canvasX;
+          const dy = y - canvasY;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < bestD2) {
+            bestD2 = d2;
+            bestId = pid;
+          }
+        }
+        return bestId;
+      }
+
+      function renderTable(filterText = "") {
+        if (!prim) return;
+        const q = filterText.trim().toLowerCase();
+        const rows = q
+          ? prim.passos.filter(
+              (p) =>
+                p.rua.toLowerCase().includes(q) ||
+                p.u.toLowerCase().includes(q) ||
+                p.v.toLowerCase().includes(q)
+            )
+          : prim.passos;
+
+        $("tableCount").textContent = `${rows.length} de ${prim.passos.length} conexões`;
+        const frag = document.createDocumentFragment();
+        for (const p of rows) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${p.ordem}</td>
+            <td>${p.rua}</td>
+            <td>${p.u}</td>
+            <td>${p.v}</td>
+            <td>${fmtNum(p.peso, 2)}</td>
+            <td>${fmtNum(p.custo_acumulado, 2)}</td>
+          `;
+          frag.appendChild(tr);
+        }
+        const tbody = $("tableBody");
+        tbody.innerHTML = "";
+        tbody.appendChild(frag);
+      }
+
+      function updateMathSummary() {
+        $("mathSummary").innerHTML = `
+          <li><strong>|V|</strong> = ${prim.qtd_vertices} postes no bairro</li>
+          <li><strong>|E|</strong> = ${prim.qtd_arestas_grafo} trechos de rua (${fmtNum(prim.extensao_rede_m / 1000, 2)} km)</li>
+          <li><strong>|T| = |V| − 1</strong> = ${prim.qtd_arestas_mst} conexões sem ciclos</li>
+          <li><strong>w(T)</strong> = ${fmtNum(prim.custo_total_m, 2)} m (${fmtNum(prim.custo_total_m / 1000, 2)} km)</li>
+          <li><strong>Economia</strong>: ${fmtNum(prim.economia_m / 1000, 2)} km (${fmtNum(prim.economia_pct, 1)}%)</li>
+        `;
+      }
+
+      async function runPrim(inicioId) {
+        toggle(false);
+        const url = inicioId ? `/api/prim?inicio=${encodeURIComponent(inicioId)}` : "/api/prim";
+        const resp = await fetch(url);
+        prim = await resp.json();
+        $("startSelect").value = prim.inicio;
+        $("seek").max = prim.passos.length;
+        frame = 0;
+        updateMathSummary();
+        renderTable($("tableFilter").value);
+        paint();
+      }
+
+      async function init() {
+        const resp = await fetch("/api/mapa");
+        mapa = await resp.json();
+        nodeList = Object.keys(mapa.nodes);
+
+        const xs = nodeList.map((k) => mapa.nodes[k].x);
+        const ys = nodeList.map((k) => mapa.nodes[k].y);
+        bounds = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        view = {
+          cx: (bounds[0] + bounds[2]) / 2,
+          cy: (bounds[1] + bounds[3]) / 2,
+          scale: 1,
+        };
+
+        const sel = $("startSelect");
+        const ordenados = [...nodeList].sort((a, b) =>
+          mapa.nodes[a].label.localeCompare(mapa.nodes[b].label, "pt-BR")
+        );
+        for (const pid of ordenados) {
+          const opt = document.createElement("option");
+          opt.value = pid;
+          opt.textContent = `${pid} — ${mapa.nodes[pid].label}`;
+          sel.appendChild(opt);
+        }
+
+        await runPrim(mapa.poste_padrao);
+        resize();
+      }
+
+      $("runBtn").onclick = () => runPrim($("startSelect").value);
+      $("play").onclick = () => {
+        if (!prim) return;
+        if (frame >= prim.passos.length) frame = 0;
+        toggle(!playing);
+      };
+      $("step").onclick = () => {
+        if (!prim) return;
+        toggle(false);
+        frame = Math.min(prim.passos.length, frame + 1);
+        paint();
+      };
+      $("end").onclick = () => {
+        if (!prim) return;
+        toggle(false);
+        frame = prim.passos.length;
+        paint();
+      };
+      $("reset").onclick = () => {
+        toggle(false);
+        frame = 0;
+        paint();
+      };
+      $("seek").oninput = (e) => {
+        toggle(false);
+        frame = Number(e.target.value);
+        paint();
+      };
+      $("speed").oninput = (e) => {
+        $("speedText").textContent = `${e.target.value} conexões/s`;
+      };
+      $("zoomIn").onclick = () => zoom(1.5);
+      $("zoomOut").onclick = () => zoom(1 / 1.5);
+      $("fit").onclick = fitView;
+      $("tableFilter").oninput = (e) => renderTable(e.target.value);
+
+      $("csvBtn").onclick = () => {
+        if (!prim) return;
+        const linhas = ["ordem,rua,poste_a,poste_b,distancia_m,acumulado_m"];
+        for (const p of prim.passos) {
+          const ruaEsc = `"${String(p.rua).replace(/"/g, '""')}"`;
+          linhas.push(`${p.ordem},${ruaEsc},${p.u},${p.v},${p.peso},${p.custo_acumulado}`);
+        }
+        const blob = new Blob([linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `prim_jardim_karaiba_${prim.inicio}.csv`;
+        a.click();
+      };
+
+      cvs.addEventListener(
+        "wheel",
+        (e) => {
+          e.preventDefault();
+          const r = cvs.getBoundingClientRect();
+          zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX - r.left, e.clientY - r.top);
+        },
+        { passive: false }
+      );
+
+      cvs.onpointerdown = (e) => {
+        drag = { x: e.clientX, y: e.clientY, cx: view.cx, cy: view.cy };
+        movedDuringDrag = false;
+        cvs.setPointerCapture(e.pointerId);
+      };
+
+      cvs.onpointermove = (e) => {
+        const r = cvs.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const my = e.clientY - r.top;
+
+        if (drag) {
+          const dx = e.clientX - drag.x;
+          const dy = e.clientY - drag.y;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) movedDuringDrag = true;
+          const s = baseScale() * view.scale;
+          view.cx = drag.cx - dx / s;
+          view.cy = drag.cy + dy / (s * LAT_CORR);
+          paint();
+          tooltip.style.display = "none";
+          return;
+        }
+
+        if (mapa) {
+          const pid = findNearestNode(mx, my, 12);
+          if (pid) {
+            tooltip.textContent = `${pid}: ${mapa.nodes[pid].label} (clique para iniciar aqui)`;
+            tooltip.style.left = `${Math.min(size.w - 220, mx + 12)}px`;
+            tooltip.style.top = `${Math.max(8, my - 28)}px`;
+            tooltip.style.display = "block";
+            cvs.style.cursor = "pointer";
+          } else {
+            tooltip.style.display = "none";
+            cvs.style.cursor = "grab";
+          }
+        }
+      };
+
+      cvs.onpointerup = (e) => {
+        const wasClick = drag && !movedDuringDrag;
+        drag = null;
+        if (wasClick && mapa) {
+          const r = cvs.getBoundingClientRect();
+          const pid = findNearestNode(e.clientX - r.left, e.clientY - r.top, 14);
+          if (pid) runPrim(pid);
+        }
+      };
+
+      cvs.onpointercancel = () => {
+        drag = null;
+      };
+      cvs.onpointerleave = () => {
+        tooltip.style.display = "none";
+      };
+
+      if (window.ResizeObserver) {
+        new ResizeObserver(resize).observe(cvs);
+      } else {
+        window.addEventListener("resize", resize);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
